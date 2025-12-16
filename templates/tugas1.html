@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas 1 - Soft Computing</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#drawerMenu"
+                aria-controls="drawerMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <a class="navbar-brand fw-bold" href="/">Soft Computing</a>
+            <div></div>
+        </div>
+    </nav>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="drawerMenu" aria-labelledby="drawerMenuLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="drawerMenuLabel">Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="bi bi-house-door-fill"></i> Beranda
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="/tugas1">
+                        <i class="bi bi-file-earmark-text-fill"></i> Tugas 1: Pengantar
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/sugeno">
+                        <i class="bi bi-calculator-fill"></i> Tugas 2: Studi Kasus Sugeno
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/ga_knapsack">
+                        <i class="bi bi-diagram-3-fill"></i> Tugas 3: Algoritma Genetika
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/tsp">
+                        <i class="bi bi-map-fill"></i> Tugas 4: TSP (Genetika)
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <main class="container" id="main-content">
+        <h1>Tugas 1: Pengantar Soft Computing</h1>
+        <p class="lead text-body-secondary">Berikut adalah penjelasan mengenai konsep-konsep dasar dalam Soft Computing.
+        </p>
+
+        <hr>
+
+        <div class="card mt-4">
+            <div class="card-header fs-5 fw-bold">
+                Soft Computing
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    Soft Computing adalah kumpulan metodologi komputasi yang bertujuan untuk meniru kecerdasan manusia
+                    dalam menalar dan belajar di lingkungan yang penuh dengan ketidakpastian, ketidaktepatan
+                    (imprecision), dan kebenaran parsial (partial truth).
+                </p>
+                <p class="card-text">
+                    Istilah ini sering dikontraskan dengan Hard Computing (komputasi tradisional), yang memiliki
+                    ciri-ciri:
+                </p>
+                <ul>
+                    <li>Membutuhkan model matematis yang presisi.</li>
+                    <li>Membutuhkan data yang lengkap dan pasti.</li>
+                    <li>Mencari solusi yang eksak (pasti benar) dan optimal.</li>
+                    <li>Contoh: Algoritma pengurutan (sorting), sistem database, kalkulator.</li>
+                </ul>
+                <p class="card-text">
+                    Soft Computing, sebaliknya, dirancang untuk masalah-masalah di dunia nyata yang seringkali terlalu
+                    kompleks atau "kabur" (fuzzy) untuk dijelaskan dengan model matematis yang kaku. Karakteristik
+                    utamanya adalah toleransi terhadap ketidaktepatan untuk mencapai solusi yang cukup baik (robust),
+                    mudah diimplementasi, dan biayanya rendah.
+                </p>
+                <p class="card-text">
+                    Pilar utama Soft Computing meliputi:
+                </p>
+                <ol>
+                    <li>Logika Fuzzy (Fuzzy Logic): Untuk menangani ketidakpastian dan kekaburan linguistik (misal:
+                        "agak cepat", "cukup panas").</li>
+                    <li>Jaringan Saraf Tiruan (Neural Networks): Untuk belajar dari data, mengenali pola, dan melakukan
+                        prediksi.</li>
+                    <li>Komputasi Evolusioner (Evolutionary Computation): Seperti Algoritma Genetika, untuk optimasi dan
+                        pencarian solusi terbaik yang terinspirasi dari evolusi biologis.</li>
+                    <li>Penalaran Probabilistik (Probabilistic Reasoning): Seperti Jaringan Bayesian, untuk menangani
+                        ketidakpastian berbasis probabilitas.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header fs-5 fw-bold">
+                Logika Fuzzy (Fuzzy Logic)
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    Logika Fuzzy, yang diperkenalkan oleh Lotfi A. Zadeh pada tahun 1965, adalah perluasan dari logika
+                    Boolean klasik (yang hanya mengenal nilai 0/salah dan 1/benar). Logika Fuzzy memungkinkan adanya
+                    derajat keanggotaan (degree of membership), yaitu nilai kebenaran yang bisa berada di antara 0 dan
+                    1.
+                </p>
+                <p class="card-text">
+                    Alih-alih berkata "Suhu 25°C adalah Dingin" (Salah/0) atau "Suhu 25°C adalah Panas" (Salah/0),
+                    Logika Fuzzy bisa menyatakan:
+                </p>
+                <blockquote>
+                    Suhu 25°C memiliki derajat keanggotaan 0.7 pada himpunan (set) "Hangat" dan 0.3 pada himpunan
+                    "Dingin".
+                </blockquote>
+                <p class="card-text">
+                    Ini jauh lebih intuitif dan mirip dengan cara manusia berpikir. Sebuah sistem Logika Fuzzy umumnya
+                    terdiri dari empat bagian:
+                </p>
+                <ol>
+                    <li><strong>Fuzzifikasi (Fuzzification):</strong>
+                        Proses mengubah input angka yang pasti (disebut crisp input, misal: suhu = 22°C) menjadi
+                        nilai-nilai fuzzy (derajat keanggotaan) berdasarkan fungsi keanggotaan yang telah didefinisikan
+                        (misal: 0.8 `Dingin`, 0.2 `Hangat`).
+                    </li>
+                    <li><strong>Basis Aturan (Rule Base):</strong>
+                        Kumpulan aturan "JIKA-MAKA" (IF-THEN) yang dibuat oleh pakar untuk meniru penalaran manusia.
+                        Contoh: `JIKA suhu 'Dingin' DAN kelembaban 'Kering' MAKA putaran kipas 'Lambat'`.
+                    </li>
+                    <li><strong>Mesin Inferensi (Inference Engine):</strong>
+                        "Otak" dari sistem yang mengevaluasi semua aturan dalam Rule Base berdasarkan input fuzzy yang
+                        masuk, lalu menggabungkan hasilnya untuk menghasilkan kesimpulan fuzzy (misal: putaran kipas
+                        harus `Agak Lambat`).
+                    </li>
+                    <li><strong>Defuzzifikasi (Defuzzification):</strong>
+                        Proses mengubah kesimpulan fuzzy tadi kembali menjadi angka yang pasti dan dapat ditindaklanjuti
+                        (disebut crisp output). Contoh: mengubah `Agak Lambat` menjadi `200 RPM`.
+                    </li>
+                </ol>
+                <p class="card-text">
+                    Contoh penerapan: Mesin cuci (menentukan putaran berdasarkan kotornya pakaian), AC (menyesuaikan
+                    suhu), sistem pengereman ABS pada mobil.
+                </p>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header fs-5 fw-bold">
+                Neural Network (Jaringan Saraf Tiruan)
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    Jaringan Saraf Tiruan (JST) atau Artificial Neural Network (ANN) adalah model komputasi yang
+                    terinspirasi oleh struktur dan cara kerja otak biologis manusia, yang terdiri dari miliaran neuron
+                    yang saling terhubung.
+                </p>
+                <p class="card-text">
+                    Unit dasar dari JST adalah neuron (atau perceptron), yang merupakan unit pemrosesan matematis
+                    sederhana. Sebuah neuron:
+                </p>
+                <ol>
+                    <li>Menerima satu atau lebih sinyal input.</li>
+                    <li>Setiap input dikalikan dengan sebuah bobot (weight), yang merepresentasikan "kekuatan" atau
+                        "pentingnya" koneksi tersebut.</li>
+                    <li>Semua input yang telah diboboti dijumlahkan (ditambah sebuah bias).</li>
+                    <li>Hasil penjumlahan dilewatkan ke sebuah fungsi aktivasi (activation function), yang menentukan
+                        apakah neuron tersebut akan "menembak" (mengirim sinyal) dan seberapa kuat sinyal outputnya.
+                    </li>
+                </ol>
+                <p class="card-text">
+                    Neuron-neuron ini diorganisir dalam beberapa lapisan (layers):
+                </p>
+                <ul>
+                    <li><strong>Input Layer:</strong> Lapisan terluar yang menerima data mentah (misal: piksel gambar,
+                        kata-kata dalam kalimat).</li>
+                    <li><strong>Hidden Layer(s):</strong> Satu atau lebih lapisan di tengah yang bertugas mengekstraksi
+                        fitur dan pola yang semakin kompleks dari data. Inilah inti dari "pembelajaran". Jika memiliki
+                        banyak hidden layer, ini disebut Deep Learning.</li>
+                    <li><strong>Output Layer:</strong> Lapisan terakhir yang menghasilkan hasil akhir (misal:
+                        klasifikasi "Kucing" atau "Anjing", prediksi harga saham).</li>
+                </ul>
+                <p class="card-text">
+                    Kemampuan utama JST adalah belajar dari data (training). Proses "belajar" ini pada dasarnya adalah
+                    proses menyesuaikan nilai bobot (weights) secara otomatis. Ini dilakukan dengan:
+                    </l>
+                <p>
+                    1. Memberikan JST ribuan atau jutaan contoh data (data training) yang sudah ada jawabannya.<br>
+                    2. JST membuat tebakan (prediksi) untuk setiap data.<br>
+                    3. Hasil tebakan dibandingkan dengan jawaban yang benar untuk menghitung error (kesalahan)
+                    menggunakan Loss Function.<br>
+                    4. Sebuah algoritma, yang paling umum disebut Backpropagation, menghitung seberapa besar kontribusi
+                    setiap bobot terhadap error tersebut.<br>
+                    5. Bobot-bobot tersebut kemudian diubah sedikit demi sedikit ke arah yang mengurangi error.<br>
+                </p>
+                <p class="card-text">
+                    Proses ini diulang berkali-kali (disebut epochs) hingga JST menjadi sangat akurat dalam memprediksi
+                    data yang belum pernah dilihat sebelumnya. Contoh penerapan: Pengenalan wajah, Google Translate,
+                    mobil otonom.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

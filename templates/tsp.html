@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas 4: TSP Genetic Algorithm</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#drawerMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <a class="navbar-brand fw-bold" href="/">Soft Computing</a>
+            <div></div>
+        </div>
+    </nav>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="drawerMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house-door-fill"></i> Beranda</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tugas1"><i class="bi bi-file-earmark-text-fill"></i> Tugas 1: Pengantar</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sugeno"><i class="bi bi-calculator-fill"></i> Tugas 2: Sugeno</a></li>
+                <li class="nav-item"><a class="nav-link" href="/ga_knapsack"><i class="bi bi-diagram-3-fill"></i> Tugas 3: Knapsack GA</a></li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/tsp">
+                        <i class="bi bi-map-fill"></i> Tugas 4: TSP (Genetika)
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <main class="container" id="main-content">
+        <h1>Traveling Salesperson Problem (TSP)</h1>
+        <p class="lead text-body-secondary">Optimasi rute terpendek mengunjungi 15 kota menggunakan Algoritma Genetika.</p>
+        <hr>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header fw-bold">Parameter GA</div>
+                    <div class="card-body">
+                        <form id="tsp-form">
+                            <div class="mb-3">
+                                <label class="form-label">Ukuran Populasi</label>
+                                <input type="number" class="form-control" id="pop_size" value="250">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Jumlah Generasi</label>
+                                <input type="number" class="form-control" id="generations" value="200">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Probabilitas Crossover (PC)</label>
+                                <input type="number" class="form-control" id="pc" value="0.8" step="0.1" max="1">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Probabilitas Mutasi (PM)</label>
+                                <input type="number" class="form-control" id="pm" value="0.2" step="0.1" max="1">
+                            </div>
+                            <button type="submit" id="btn-run" class="btn btn-primary w-100">
+                                <i class="bi bi-play-fill"></i> Cari Rute Terbaik
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="card mt-3 border-info">
+                    <div class="card-body">
+                        <small class="text-info">
+                            <i class="bi bi-info-circle"></i> Data menggunakan 15 kota dengan koordinat acak yang digenerate otomatis oleh sistem.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card mb-3">
+                    <div class="card-header fw-bold">Visualisasi Rute</div>
+                    <div class="card-body text-center bg-white rounded-bottom">
+                        <div id="placeholder-plot" class="py-5 text-muted">
+                            Peta rute akan muncul di sini setelah proses selesai.
+                        </div>
+                        <img id="tsp-plot" class="img-fluid" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header fw-bold">Detail Hasil</div>
+                    <div class="card-body">
+                        <div id="result-details">
+                            <p>Menunggu eksekusi...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('tsp-form');
+            const btnRun = document.getElementById('btn-run');
+            const imgPlot = document.getElementById('tsp-plot');
+            const divPlaceholder = document.getElementById('placeholder-plot');
+            const divResult = document.getElementById('result-details');
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                // Loading State
+                btnRun.disabled = true;
+                btnRun.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Memproses...';
+                divResult.innerHTML = '<p class="text-warning">Sedang melakukan evolusi populasi...</p>';
+
+                const payload = {
+                    pop_size: document.getElementById('pop_size').value,
+                    generations: document.getElementById('generations').value,
+                    pc: document.getElementById('pc').value,
+                    pm: document.getElementById('pm').value
+                };
+
+                try {
+                    const response = await fetch('/run_tsp', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    const data = await response.json();
+
+                    if (data.status === 'success') {
+                        // Tampilkan Plot
+                        divPlaceholder.style.display = 'none';
+                        imgPlot.src = data.plot_image;
+                        imgPlot.style.display = 'block';
+
+                        // Tampilkan Teks
+                        divResult.innerHTML = `
+                            <h4 class="text-success">Jarak Terpendek: ${data.best_distance}</h4>
+                            <p><strong>Evolusi:</strong> ${data.history_log}</p>
+                            <hr>
+                            <p class="mb-1"><strong>Urutan Kota:</strong></p>
+                            <div class="p-2 bg-body-tertiary rounded border" style="font-size: 0.9rem;">
+                                ${data.best_route}
+                            </div>
+                        `;
+                    } else {
+                        divResult.innerHTML = `<p class="text-danger">Error: ${data.message}</p>`;
+                    }
+
+                } catch (error) {
+                    divResult.innerHTML = `<p class="text-danger">Koneksi Gagal: ${error}</p>`;
+                } finally {
+                    btnRun.disabled = false;
+                    btnRun.innerHTML = '<i class="bi bi-play-fill"></i> Cari Rute Terbaik';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

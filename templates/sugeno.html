@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas 2: Sugeno - Soft Computing</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#drawerMenu"
+                aria-controls="drawerMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <a class="navbar-brand fw-bold" href="/">Soft Computing</a>
+            <div></div>
+        </div>
+    </nav>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="drawerMenu" aria-labelledby="drawerMenuLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="drawerMenuLabel">Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="bi bi-house-door-fill"></i> Beranda
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/tugas1">
+                        <i class="bi bi-file-earmark-text-fill"></i> Tugas 1: Pengantar
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="/sugeno">
+                        <i class="bi bi-calculator-fill"></i> Tugas 2: Studi Kasus Sugeno
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/ga_knapsack">
+                        <i class="bi bi-diagram-3-fill"></i> Tugas 3: Algoritma Genetika
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/tsp">
+                        <i class="bi bi-map-fill"></i> Tugas 4: TSP (Genetika)
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <main class="container" id="main-content">
+        <h1>Tugas 2: Studi Kasus Fuzzy Sugeno</h1>
+        <p class="lead text-body-secondary">Menentukan Besaran Tip Restoran</p>
+
+        <hr>
+
+        <div class="card mt-4">
+            <div class="card-header fs-5 fw-bold">
+                Deskripsi Masalah
+            </div>
+            <div class="card-body">
+                <p>Kita akan membuat sistem fuzzy untuk menentukan berapa persen tip yang harus diberikan di restoran
+                    berdasarkan dua input:</p>
+                <ul>
+                    <li><strong>Input 1: Kualitas Pelayanan</strong> (Skala 0 - 10)</li>
+                    <li><strong>Input 2: Kualitas Makanan</strong> (Skala 0 - 10)</li>
+                    <li><strong>Output: Besaran Tip</strong> (Dalam % dari tagihan)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header fs-5 fw-bold">
+                Langkah 1: Fuzzifikasi (Input)
+            </div>
+            <div class="card-body">
+                <h5>1. Kualitas Pelayanan (Skala 0-10)</h5>
+                <ul>
+                    <li><code>Buruk</code>: Fungsi Turun Linier [0, 5]
+                        <br> mu_{Buruk}(x) = max(0, min(1, (5 - x) / 5))
+                    </li>
+                    <li><code>Bagus</code>: Fungsi Naik Linier [5, 10]
+                        <br> mu_{Bagus}(x) = max(0, min(1, (x - 5) / 5))
+                    </li>
+                </ul>
+
+                <h5>2. Kualitas Makanan (Skala 0-10)</h5>
+                <ul>
+                    <li><code>TidakEnak</code>: Fungsi Turun Linier [0, 6]
+                        <br> mu_{TidakEnak}(x) = max(0, min(1, (6 - x) / 6))
+                    </li>
+                    <li><code>Enak</code>: Fungsi Naik Linier [4, 10]
+                        <br> mu_{Enak}(x) = max(0, min(1, (x - 4) / 6))
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header fs-5 fw-bold">
+                Langkah 2: Basis Aturan (Rule Base)
+            </div>
+            <div class="card-body">
+                <p>Output (konsekuen) sebagai konstanta (nilai z):</p>
+                <ul>
+                    <li><code>TipRendah (z1)</code> = 5%</li>
+                    <li><code>TipSedang (z2, z3)</code> = 15%</li>
+                    <li><code>TipTinggi (z4)</code> = 25%</li>
+                </ul>
+                <p>Aturan (Rules):</p>
+                <ol>
+                    <li><strong>[R1]</strong> JIKA <code>Pelayanan</code> IS <code>Buruk</code> AND <code>Makanan</code>
+                        IS <code>TidakEnak</code> MAKA <code>Tip</code> IS <code>TipRendah</code> (z=5)</li>
+                    <li><strong>[R2]</strong> JIKA <code>Pelayanan</code> IS <code>Buruk</code> AND <code>Makanan</code>
+                        IS <code>Enak</code> MAKA <code>Tip</code> IS <code>TipSedang</code> (z=15)</li>
+                    <li><strong>[R3]</strong> JIKA <code>Pelayanan</code> IS <code>Bagus</code> AND <code>Makanan</code>
+                        IS <code>TidakEnak</code> MAKA <code>Tip</code> IS <code>TipSedang</code> (z=15)</li>
+                    <li><strong>[R4]</strong> JIKA <code>Pelayanan</code> IS <code>Bagus</code> AND <code>Makanan</code>
+                        IS <code>Enak</code> MAKA <code>Tip</code> IS <code>TipTinggi</code> (z=25)</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header fs-5 fw-bold">
+                Langkah 3 & 4: Kalkulator Interaktif
+            </div>
+            <div class="card-body">
+                <p>Masukkan nilai input (skala 0-10) untuk menghitung rekomendasi tip secara otomatis.</p>
+
+                <form id="sugeno-form">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label for="input-pelayanan" class="form-label">Input Kualitas Pelayanan (0-10):</label>
+                            <input type="number" class="form-control" id="input-pelayanan" value="4" min="0" max="10"
+                                step="0.1" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label for="input-makanan" class="form-label">Input Kualitas Makanan (0-10):</label>
+                            <input type="number" class="form-control" id="input-makanan" value="5" min="0" max="10"
+                                step="0.1" required>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">Hitung</button>
+                        </div>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div id="hasil-sugeno">
+                    <p class="text-body-secondary">Silakan klik "Hitung" untuk melihat hasil.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block scripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sugenoForm = document.getElementById('sugeno-form');
+            const inputPelayanan = document.getElementById('input-pelayanan');
+            const inputMakanan = document.getElementById('input-makanan');
+            const hasilContainer = document.getElementById('hasil-sugeno');
+
+            function muPelayananBuruk(x) {
+                return Math.max(0, Math.min(1, (5 - x) / 5));
+            }
+            function muPelayananBagus(x) {
+                return Math.max(0, Math.min(1, (x - 5) / 5));
+            }
+            function muMakananTidakEnak(x) {
+                return Math.max(0, Math.min(1, (6 - x) / 6));
+            }
+            function muMakananEnak(x) {
+                return Math.max(0, Math.min(1, (x - 4) / 6));
+            }
+
+            function hitungSugeno(e) {
+                if (e) e.preventDefault();
+
+                const pelayanan = parseFloat(inputPelayanan.value);
+                const makanan = parseFloat(inputMakanan.value);
+
+                const pel_buruk = muPelayananBuruk(pelayanan);
+                const pel_bagus = muPelayananBagus(pelayanan);
+                const mak_tidak_enak = muMakananTidakEnak(makanan);
+                const mak_enak = muMakananEnak(makanan);
+
+                const z1 = 5, z2 = 15, z3 = 15, z4 = 25;
+                const alpha1 = Math.min(pel_buruk, mak_tidak_enak);
+                const alpha2 = Math.min(pel_buruk, mak_enak);
+                const alpha3 = Math.min(pel_bagus, mak_tidak_enak);
+                const alpha4 = Math.min(pel_bagus, mak_enak);
+
+                const numerator = (alpha1 * z1) + (alpha2 * z2) + (alpha3 * z3) + (alpha4 * z4);
+                const denominator = alpha1 + alpha2 + alpha3 + alpha4;
+
+                let hasilTip = 0;
+                if (denominator !== 0) {
+                    hasilTip = numerator / denominator;
+                }
+
+                tampilkanHasil(pelayanan, makanan, pel_buruk, pel_bagus, mak_tidak_enak, mak_enak, alpha1, alpha2, alpha3, alpha4, numerator, denominator, hasilTip);
+            }
+
+            function tampilkanHasil(pel, mak, p_buruk, p_bagus, m_tdkenak, m_enak, a1, a2, a3, a4, num, den, hasil) {
+                const resultsHtml = `
+                    <h5>A. Fuzzifikasi Input (Pelayanan=${pel}, Makanan=${mak})</h5>
+                    <ul class="list-unstyled">
+                        <li>\mu_{PelayananBuruk}(${pel}) = ${p_buruk.toFixed(3)} </li>
+                        <li>\mu_{PelayananBagus}(${pel}) = ${p_bagus.toFixed(3)} </li>
+                        <li>\mu_{MakananTidakEnak}(${mak}) = ${m_tdkenak.toFixed(3)} </li>
+                        <li>\mu_{MakananEnak}(${mak}) = ${m_enak.toFixed(3)} </li>
+                    </ul>
+
+                    <h5>B. Mesin Inferensi ($\alpha$-predikat)</h5>
+                    <ul class="list-unstyled">
+                        <li><b>alpha_1 [R1]</b> = min(${p_buruk.toFixed(3)}, ${m_tdkenak.toFixed(3)}) = <b>${a1.toFixed(3)}</b></li>
+                        <li><b>alpha_2 [R2]</b> = min(${p_buruk.toFixed(3)}, ${m_enak.toFixed(3)}) = <b>${a2.toFixed(3)}</b></li>
+                        <li><b>alpha_3 [R3]</b> = min(${p_bagus.toFixed(3)}, ${m_tdkenak.toFixed(3)}) = <b>${a3.toFixed(3)}</b></li>
+                        <li><b>alpha_4 [R4]</b> = min(${p_bagus.toFixed(3)}, ${m_enak.toFixed(3)}) = <b>${a4.toFixed(3)}</b></li>
+                    </ul>
+
+                    <h5>C. Defuzzifikasi (Weighted Average)</h5>
+                    <p><b>Pembilang:</b> sum (alpha_i times z_i)</p>
+                    <p>(alpha_1 times z_1) + (alpha_2 \times z_2) + (alpha_3 times z_3) + (alpha_4 times z_4)$</p>
+                    <p>(a1.toFixed(3)} times 5) + (${a2.toFixed(3)} times 15) + (${a3.toFixed(3)} times 15) + (${a4.toFixed(3)} times 25) = <b>${num.toFixed(3)}</b></p>
+                    
+                    <p><b>Penyebut:</b> sum alpha_i</p>
+                    <p>${a1.toFixed(3)} + ${a2.toFixed(3)} + ${a3.toFixed(3)} + ${a4.toFixed(3)} = <b>${den.toFixed(3)}</b></p>
+                    
+                    <p><b>Hasil Akhir (Z) = </b> ${num.toFixed(3)} / ${den.toFixed(3)} = <b>${hasil.toFixed(2)}</b></p>
+                    
+                    <hr>
+                    <h4 class="text-success">Kesimpulan:</h4>
+                    <p class="fs-5">Rekomendasi tip untuk input yang diberikan adalah <strong>${hasil.toFixed(2)} %</strong>.</p>
+                `;
+                hasilContainer.innerHTML = resultsHtml;
+
+            }
+
+            sugenoForm.addEventListener('submit', hitungSugeno);
+
+            hitungSugeno(null);
+        });
+    </script>
+    {% endblock %}
+
+</body>
+
+</html>
